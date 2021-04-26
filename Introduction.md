@@ -12,14 +12,11 @@ Homogeneous coordinates are a column vector of the form [**x̃ʹ**,**ỹʹ**,**w
 can be considered the 'weights' that you divide by to obtain the inhomogeneous coordinates
 **x̃** and **ỹ** from **x̃ʹ** and **ỹʹ**.
 
-This is explained nicely in
-[this blog post](https://mzucker.github.io/2016/10/11/unprojecting-text-with-ellipses.html) by Matt Zucker
-
-<details><summary>Click to show Matt's nice explanation of homogeneous coordinates</summary>
+<details><summary>Click to show a nice explanation of homogeneous coordinates by Matt Zucker</summary>
 
 <p>
 
-![](https://raw.githubusercontent.com/lmmx/shots/master/2021/26/zucker-homogeneous-coords.png)
+[![](https://raw.githubusercontent.com/lmmx/shots/master/2021/26/zucker-homogeneous-coords.png)](https://mzucker.github.io/2016/10/11/unprojecting-text-with-ellipses.html)
 
 </p>
 
