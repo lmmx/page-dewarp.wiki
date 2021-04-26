@@ -15,4 +15,12 @@ can be considered the 'weights' that you divide by to obtain the inhomogeneous c
 This is explained nicely in
 [this blog post](https://mzucker.github.io/2016/10/11/unprojecting-text-with-ellipses.html) by Matt Zucker
 
+<details><summary>Click to show Matt's nice explanation of homogeneous coordinates</summary>
+
+<p>
+
 ![](https://raw.githubusercontent.com/lmmx/shots/master/2021/26/zucker-homogeneous-coords.png)
+
+</p>
+
+</summary>
