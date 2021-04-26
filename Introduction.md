@@ -27,3 +27,8 @@ can be considered the 'weights' that you divide by to obtain the inhomogeneous c
     ([web link](https://mzucker.github.io/swarthmore/e27_s2021/index.html#schedule1_2021-4-13))
   - [Homographies and homogeneous least squares](https://mzucker.github.io/swarthmore/e27_s2021/notes/e27-2021-04-15.pdf)
     ([web link](https://mzucker.github.io/swarthmore/e27_s2021/index.html#schedule1_2021-4-15))
+
+The important point here is that the inverse of a homography will undo it.
+
+- Homographies are a group (Szeliski §2.1.2) meaning they're closed under composition and __have an inverse__
+  (so if we can compute that inverse we can undo the transformation). This is the key idea in 'dewarping'
