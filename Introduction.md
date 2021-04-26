@@ -11,3 +11,8 @@ The homography matrix uses homogeneous coordinates, indicated by a tilde over th
 Homogeneous coordinates are a column vector of the form [**x̃ʹ**,**ỹʹ**,**w̃ʹ**] where the **w̃ʹ**
 can be considered the 'weights' that you divide by to obtain the inhomogeneous coordinates
 **x̃** and **ỹ** from **x̃ʹ** and **ỹʹ**.
+
+This is explained nicely in
+[this blog post](https://mzucker.github.io/2016/10/11/unprojecting-text-with-ellipses.html) by Matt Zucker
+
+![](https://raw.githubusercontent.com/lmmx/shots/master/2021/26/zucker-homogeneous-coords.png)
