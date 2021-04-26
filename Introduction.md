@@ -16,7 +16,7 @@ can be considered the 'weights' that you divide by to obtain the inhomogeneous c
 
 <p>
 
-[![](https://raw.githubusercontent.com/lmmx/shots/master/2021/26/zucker-homogeneous-coords.png)](https://mzucker.github.io/2016/10/11/unprojecting-text-with-ellipses.html)
+[![](https://raw.githubusercontent.com/lmmx/shots/master/2021/Apr/zucker-homogeneous-coords.png)](https://mzucker.github.io/2016/10/11/unprojecting-text-with-ellipses.html)
 
 </p>
 
