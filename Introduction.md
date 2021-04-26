@@ -12,7 +12,7 @@ Homogeneous coordinates are a column vector of the form [**x̃ʹ**,**ỹʹ**,**w
 can be considered the 'weights' that you divide by to obtain the inhomogeneous coordinates
 **x̃** and **ỹ** from **x̃ʹ** and **ỹʹ**.
 
-<details><summary>Click to show a nice explanation of homogeneous coordinates by Matt Zucker</summary>
+<details><summary>Click for a concise explainer on homogeneous coordinates by Matt Zucker & links</summary>
 
 <p>
 
