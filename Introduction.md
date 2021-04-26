@@ -21,3 +21,9 @@ can be considered the 'weights' that you divide by to obtain the inhomogeneous c
 </p>
 
 </summary>
+
+- See also Matt's lecture whiteboard notes:
+  - [Projective algebra fundamentals](https://mzucker.github.io/swarthmore/e27_s2021/notes/e27-2021-04-13.pdf)
+    ([web link](https://mzucker.github.io/swarthmore/e27_s2021/index.html#schedule1_2021-4-13))
+  - [Homographies and homogeneous least squares](https://mzucker.github.io/swarthmore/e27_s2021/notes/e27-2021-04-15.pdf)
+    ([web link](https://mzucker.github.io/swarthmore/e27_s2021/index.html#schedule1_2021-4-15))
