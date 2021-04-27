@@ -1,3 +1,9 @@
+## Summary
+
+X and Y margins are subtracted from a shrunk black and white copy of the image.
+
+## Details
+
 The story begins with the `WarpedImage` class in the
 [`image.py`](https://github.com/lmmx/page-dewarp/blob/master/src/page_dewarp/image.py) module.
 
@@ -38,9 +44,10 @@ The page boundaries are obtained by the call to `calculate_page_extents`, where 
 shrunk page (to fit a HD screen) is offset by an x and y margin (each on both sides).
 
 - An all-zero page mask [8-bit integer numpy array, i.e. 0-255] is created
-  - (i.e. to initialise the mask as "non-page" or "off" but as a colour: RGB black),
+  - (i.e. to initialise the mask as "non-page" or "off" but as a colour: black),
 - a rectangle is overlaid (in-place) onto the pagemask according to the margin size,
-  with colour `(255,255,255)` (i.e. RGB white), with a negative value for ``
+  with colour `255` (i.e. white), with a negative value for `thickness` which is a
+  sentinel value meaning 'filled' rather than outline of a rectangle
 
 ```py
 height, width = self.small.shape[:2]
@@ -53,3 +60,6 @@ self.page_outline = np.array(
     [[xmin, ymin], [xmin, ymax], [xmax, ymax], [xmax, ymin]]
 )
 ```
+
+Note that the page outline is a list (matrix) of the corners
+clockwise from bottom left (BL, TL, TR, BR).
