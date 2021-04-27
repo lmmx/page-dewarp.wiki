@@ -32,3 +32,7 @@ The important point here is that the inverse of a homography will undo it.
 
 - Homographies are a group (Szeliski §2.1.2) meaning they're closed under composition and __have an inverse__
   (so if we can compute that inverse we can undo the transformation). This is the key idea in 'dewarping'
+
+Additionally, I put together some further background notes:
+
+- [[Background on image moments]]

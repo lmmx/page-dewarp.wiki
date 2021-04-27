@@ -264,6 +264,9 @@ def blob_mean_and_tangent(contour):
     return center, tangent
 ```
 
+- The "moments" here are the image moments. I couldn't find a clearly written exposition
+  of image moments so I wrote one: see [[Background on image moments]]
+
 The `local_overlap` method being used to calculate x axis overlap was also defined on
 the `ContourInfo` class:
 
