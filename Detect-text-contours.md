@@ -251,21 +251,30 @@ where the `center` and `tangent` attributes were set by this function:
 
 ```py
 def blob_mean_and_tangent(contour):
+    """
+    Construct blob image's covariance matrix from second order central moments
+    (i.e. dividing them by the 0-order 'area moment' to make them translationally
+    invariant), from the eigenvectors of which the blob orientation can be
+    extracted (they are its principle components).
+    """
     moments = cv2_moments(contour)
     area = moments["m00"]
     mean_x = moments["m10"] / area
     mean_y = moments["m01"] / area
-    moments_matrix = np.divide(
+    covariance_matrix = np.divide(
         [[moments["mu20"], moments["mu11"]], [moments["mu11"], moments["mu02"]]], area
     )
-    _, svd_u, _ = SVDecomp(moments_matrix)
+    _, svd_u, _ = SVDecomp(covariance_matrix)
     center = np.array([mean_x, mean_y])
     tangent = svd_u[:, 0].flatten().copy()
     return center, tangent
 ```
 
-- The "moments" here are the image moments. I couldn't find a clearly written exposition
+- The "moments" here are image moments. I couldn't find a clearly written exposition
   of image moments so I wrote one: see [[Background on image moments]]
+- Computing SVD of the covariance matrix (which you should note is a 2x2 matrix) gives
+  the 2 eigenvalues: the principal components which give the orientation, the first of
+  which is the major axis (`svd_u[:, 0]`)
 
 The `local_overlap` method being used to calculate x axis overlap was also defined on
 the `ContourInfo` class:
@@ -286,12 +295,29 @@ self.local_xrng = (lxmin, lxmax)
 ```
 
 ...using `proj_x` which takes the dot product `np.dot(self.tangent, point.flatten() - self.center)`
+(i.e. between the contour direction, `tangent`, and the relative position vector of the point
+w.r.t. the blob centre).
 
-The function it wraps is simply returning:
+The title of this function indicates the assumption that the text we've contoured is running
+from left to right: the tangent of the blob is in the x direction, and so the values of the
+leftmost and rightmost will have the most negative and most positive values.
+
+- The left- and right-most points on the contour will be the most on the tangent, and thus
+  most in the range or column space of the tangent vector, whereas the intermediate points
+  such as those above and below the centre will be more orthogonal to the tangent, and thus
+  their projected value (dot product with the tangent vector) will fall nearer to zero.
+- Long story short, the `local_xrng` indicates the min and max projections, from which the
+  corresponding points are recreated by reprojecting the tangent along these values from the centre
+  to regain `self.point0` and `self.point1` (leftmost and rightmost points on the contour)
+
+The `interval_measure_overlap` function which `local_overlap` wraps is simply returning:
 
 ```py
 min(int_a[1], int_b[1]) - max(int_a[0], int_b[0])
 ```
+
+i.e. it's using its own projection of the other blob's leftmost and rightmost points
+and 
 
 ```py
     candidate_edges.sort()  # sort candidate edges by score (lower is better)
@@ -323,4 +349,21 @@ min(int_a[1], int_b[1]) - max(int_a[0], int_b[0])
 
 ## d) Text contours are approximated by their best fitting line segment using PCA
 
-...?
+This is just reuse of the aforementioned SVD PCA tangent-relative leftmost and
+rightmost points, joined by a line in the `visualize_contours` function (with
+a circle at the midpoint, `ContourInfo.center`)
+
+```py
+for j, cinfo in enumerate(cinfo_list):
+    color = cCOLOURS[j % len(cCOLOURS)]
+    color = tuple(c // 4 for c in color)
+    circle(display, fltp(cinfo.center), 3, (255, 255, 255), 1, LINE_AA)
+    line(
+        display,
+        fltp(cinfo.point0),
+        fltp(cinfo.point1),
+        (255, 255, 255),
+        1,
+        LINE_AA,
+    )
+```
