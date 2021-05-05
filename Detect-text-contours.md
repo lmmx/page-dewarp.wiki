@@ -228,6 +228,9 @@ def generate_candidate_edge(cinfo_a, cinfo_b):
     # else return None
 ```
 
+- The process of generating candidate edges is covered in more detail in the next section
+  in the context of span assembly from the candidates
+
 The attributes it's using (`point0`, `point1` [the leftmost and rightmost point in the contour],
 `center`, and `angle`) were set in the initialisation of the `ContourInfo` class in `contours.py`:
 
@@ -317,35 +320,6 @@ min(int_a[1], int_b[1]) - max(int_a[0], int_b[0])
 ```
 
 i.e. it's using its own projection of the other blob's leftmost and rightmost points
-and 
-
-```py
-    candidate_edges.sort()  # sort candidate edges by score (lower is better)
-    for _, cinfo_a, cinfo_b in candidate_edges:  # for each candidate edge
-        # if left and right are unassigned, join them
-        if cinfo_a.succ is None and cinfo_b.pred is None:
-            cinfo_a.succ = cinfo_b
-            cinfo_b.pred = cinfo_a
-    spans = []
-    while cinfo_list:
-        cinfo = cinfo_list[0]  # get the first on the list
-        # keep following predecessors until none exists
-        while cinfo.pred:
-            cinfo = cinfo.pred
-        cur_span = []  # start a new span
-        width = 0.0
-        while cinfo:  # follow successors til end of span
-            # remove from list (sadly making this loop *also* O(n^2)
-            cinfo_list.remove(cinfo)
-            cur_span.append(cinfo)  # add to span
-            width += cinfo.local_xrng[1] - cinfo.local_xrng[0]
-            cinfo = cinfo.succ  # set successor
-        if width > cfg.span_opts.SPAN_MIN_WIDTH:
-            spans.append(cur_span)  # add if long enough
-    if cfg.debug_lvl_opt.DEBUG_LEVEL >= 2:
-        visualize_spans(name, small, pagemask, spans)
-    return spans
-```
 
 ## d) Text contours are approximated by their best fitting line segment using PCA
 
@@ -367,3 +341,6 @@ for j, cinfo in enumerate(cinfo_list):
         LINE_AA,
     )
 ```
+
+(This actually comes at the end of the span assembly, which is the next step:
+see the next part of this series)
