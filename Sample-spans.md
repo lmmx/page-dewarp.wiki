@@ -150,3 +150,94 @@ from the coordinates, making the coordinates relative to the centre of the image
 Upon returning, these relative coordinates are scaled by `scl`, becoming
 expressed in relative terms (in the range `[-1,1]`) from the centre of the image
 rather than absolute.
+
+---
+
+A keypoint is
+[a part of an image extracted for comparison against another image](https://dsp.stackexchange.com/questions/10423/why-do-we-use-keypoint-descriptors). In this case, it's for comparison
+against the 'dewarped' image.
+
+So far the spans have just been sampled as "contour points" and "span points",
+but the blog post refers to them as "keypoints".
+
+To become keypoints, they get processed further, in the initialisation of `WarpedImage`:
+
+```py
+corners, ycoords, xcoords = keypoints_from_samples(
+    self.stem, self.small, self.pagemask, self.page_outline, span_points
+)
+rough_dims, span_counts, params = get_default_params(
+    corners, ycoords, xcoords
+)
+dstpoints = np.vstack((corners[0].reshape((1, 1, 2)),) + tuple(span_points))
+```
+
+The `keypoints_from_samples` function goes from `span_points` (amongst other info)
+to keypoints (`corners`, `ycoords` and `xcoords`).
+
+This function is defined in `spans.py` as follows:
+
+```py
+def keypoints_from_samples(name, small, pagemask, page_outline, span_points):
+    all_evecs = np.array([[0.0, 0.0]])
+    all_weights = 0
+    for points in span_points:
+        _, evec = PCACompute(points.reshape((-1, 2)), mean=None, maxComponents=1)
+        weight = np.linalg.norm(points[-1] - points[0])
+        all_evecs += evec * weight
+        all_weights += weight
+    evec = all_evecs / all_weights
+    x_dir = evec.flatten()
+    if x_dir[0] < 0:
+        x_dir = -x_dir
+    y_dir = np.array([-x_dir[1], x_dir[0]])
+    pagecoords = convexHull(page_outline)
+    pagecoords = pix2norm(pagemask.shape, pagecoords.reshape((-1, 1, 2))).reshape(
+        (-1, 2)
+    )
+    px_coords = np.dot(pagecoords, x_dir)
+    py_coords = np.dot(pagecoords, y_dir)
+    px0, px1 = px_coords.min(), px_coords.max()
+    py0, py1 = py_coords.min(), py_coords.max()
+    # [px0,px1,px1,px0] for first bit of p00,p10,p11,p01
+    x_dir_coeffs = np.pad([px0, px1], 2, mode="symmetric")[2:].reshape(-1, 1)
+    # [py0,py0,py1,py1] for second bit of p00,p10,p11,p01
+    y_dir_coeffs = np.repeat([py0, py1], 2).reshape(-1, 1)
+    corners = np.expand_dims((x_dir_coeffs * x_dir) + (y_dir_coeffs * y_dir), 1)
+    xcoords, ycoords = [], []
+    for points in span_points:
+        pts = points.reshape((-1, 2))
+        px_coords, py_coords = np.dot(pts, np.transpose([x_dir, y_dir])).T
+        xcoords.append(px_coords - px0)
+        ycoords.append(py_coords.mean() - py0)
+    if cfg.debug_lvl_opt.DEBUG_LEVEL >= 2:
+        visualize_span_points(name, small, span_points, corners)
+    return corners, np.array(ycoords), xcoords
+```
+
+- `PCACompute` estimates the mean orientations
+  of all the spans (calculated because `mean` was
+  [passed as None](https://stackoverflow.com/questions/47016617/how-to-use-the-pcacompute-function-from-python-in-opencv-3))
+- `evec` is the eigenvector which indicates the major axis (just one since `maxComponents=1`
+  retains only the first PC), as for when the SVD was used to compute blob tangents earlier.
+- The `weight` here is the distance from the last point to the first.
+- `evec` and `weight` are added to a 2-item ndarray `all_evecs` and the scalar `all_weights`
+
+The `evec` can be flattened (equivalent to `squeeze`) to give the "x direction"
+(`x_dir`), since it's assumed the spans are all running left to right,
+so the vector from the first to last point in the span must be the x direction.
+
+If the `x_dir` is negative then I presume this means the span was somehow backwards?
+The code simply flips it around (put another way, the x direction is defined by convention
+as positive).
+
+The `y_dir` is defined as `[-x_dir[1], x_dir[0]])`, which is a vector
+of equal magnitude to the `x_dir` vector but perpendicular (dot product 0).
+The inner product of `x_dir` and `y_dir` = `(-x_dir[1]*x_dir[0]) + (x_dir[0]*x_dir[1])`
+which clearly cancels to 0.
+
+- If the x direction is a vector `(10,2)`, the y direction is defined as
+  `(-2, 10)`.
+  - Taking the inner product of `x_dir` and `y_dir` gives `(-2*10) + (2*10)` = 0
+
+(TBC)
